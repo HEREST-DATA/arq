@@ -45,6 +45,7 @@ class RedisSettings:
     conn_retries: int = 5
     conn_retry_delay: int = 1
     max_connections: Optional[int] = None
+    credential_provider: Any | None = None  
 
     sentinel: bool = False
     sentinel_master: str = 'mymaster'
@@ -266,12 +267,16 @@ async def create_pool(
             retry_on_timeout=settings.retry_on_timeout,
             retry_on_error=settings.retry_on_error,
             max_connections=settings.max_connections,
+            credential_provider=settings.credential_provider,
         )
 
     while True:
         try:
             pool = pool_factory(
-                db=settings.database, username=settings.username, password=settings.password, encoding='utf8'
+                db=settings.database,
+                username=settings.username,
+                password=settings.password if not settings.credential_provider else None,
+                encoding='utf8',
             )
             pool.job_serializer = job_serializer
             pool.job_deserializer = job_deserializer
